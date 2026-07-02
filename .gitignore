@@ -1,0 +1,9 @@
+﻿# Local dev / test artifacts
+_test*
+*.pdf
+shot-*.png
+index-original-backup.html
+
+# Secrets
+.env
+.env.*

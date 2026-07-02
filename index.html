@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Liban Deli — autentisk libanesisk restaurang i Jönköping & Linköping. Grillspett, nära 30 sorters meza, familjebrickor, lunch, take away och catering.">
+  <meta name="theme-color" content="#070504">
+  <title>Liban Deli | Libanesisk Restaurang i Jönköping & Linköping</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070504'/%3E%3Cpath d='M16 4c6 0 10 5 10 12v12H6V16C6 9 10 4 16 4Z' fill='none' stroke='%23E8C15A' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ================================================================
+       DESIGN TOKENS — "En kväll i Beirut"
+    ================================================================ */
+    :root {
+      --bg: #070504;
+      --bg-2: #0C0908;
+      --bg-3: #120E0B;
+      --surface: #161110;
+      --surface-2: #1E1814;
+      --cream: #F4EDDE;
+      --cream-soft: rgba(244, 237, 222, .72);
+      --cream-faint: rgba(244, 237, 222, .42);
+      --gold: #C9A227;
+      --gold-bright: #E8C15A;
+      --gold-pale: #F2DFA4;
+      --gold-deep: #9C7A1D;
+      --gold-dim: rgba(201, 162, 39, .3);
+      --ember: #D96B2B;
+      --line: rgba(201, 162, 39, .14);
+      --line-strong: rgba(232, 193, 90, .48);
+      --display: "Playfair Display", Georgia, serif;
+      --elegant: "Cormorant Garamond", Georgia, serif;
+      --body: "Jost", system-ui, sans-serif;
+      --arabic: "Amiri", "Segoe UI", serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-soft: cubic-bezier(.25, .46, .45, .94);
+      --ease-back: cubic-bezier(.34, 1.4, .64, 1);
+      --t-fast: .6s;
+      --t-med: .9s;
+      --t-slow: 1.4s;
+      --arch: 999px 999px 0 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; background: var(--bg); }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: var(--body);
+      font-weight: 300;
+      color: var(--cream);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.7;
+      letter-spacing: .01em;
+    }
+
+    body.menu-open, body.loading { overflow: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+    ::selection { background: var(--gold); color: #070504; }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #070504; }
+    ::-webkit-scrollbar-thumb { background: #2b221a; border-radius: 99px; border: 2px solid #070504; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+    :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+    /* Film grain */
+    .grain {
+      position: fixed;
+      inset: -50%;
+      z-index: 2000;
+      pointer-events: none;
+      opacity: .055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 8s steps(10) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-5%, -8%); }
+      30% { transform: translate(3%, -12%); }
+      50% { transform: translate(9%, 4%); }
+      70% { transform: translate(-7%, 9%); }
+      90% { transform: translate(5%, 2%); }
+    }
+
+    /* Vertical side label */
+    .side-label {
+      position: fixed;
+      left: 22px;
+      bottom: 120px;
+      z-index: 900;
+      transform-origin: 0 100%;
+      transform: rotate(-90deg) translateX(0);
+      font-size: .6rem;
+      font-weight: 400;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .side-label i { font-style: normal; color: var(--gold); }
+    @media (max-width: 1100px) { .side-label { display: none; } }
+
+    /* ================================================================
+       LOADER — the plating ritual
+    ================================================================ */
+    .loader { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+    .loader-curtain {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50.5%;
+      background-color: var(--bg-2);
+      /* One dimmed spread photo shared across both curtains — it tears apart on reveal */
+      background-image:
+        radial-gradient(ellipse at 50% 50%, rgba(7, 5, 4, .58), rgba(7, 5, 4, .94) 76%),
+        linear-gradient(rgba(7, 5, 4, .8), rgba(7, 5, 4, .8)),
+        url("https://www.libandeli.com/wp-content/uploads/2026/02/Jonkoping_Oriental-1536x864.jpg");
+      background-size: 100vw 100vh;
+      background-repeat: no-repeat;
+      transition: transform 1.7s var(--ease) .08s;
+    }
+    .loader-curtain.top { top: 0; border-bottom: 1px solid var(--line); background-position: center top; }
+    .loader-curtain.bottom { bottom: 0; background-position: center bottom; }
+    .loader.done .loader-curtain.top { transform: translateY(-101%); }
+    .loader.done .loader-curtain.bottom { transform: translateY(101%); }
+    .loader-inner {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      transition: opacity .55s ease;
+    }
+    .loader.done .loader-inner { opacity: 0; }
+
+    .loader-brand {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: var(--cream-soft);
+      padding-left: .5em;
+      opacity: 0;
+      animation: loaderFade .8s ease .15s forwards;
+    }
+    .loader-brand em { color: var(--gold-bright); font-style: italic; }
+    .loader-ar {
+      margin-top: 6px;
+      font-family: var(--arabic);
+      font-size: 1.25rem;
+      color: var(--gold-dim);
+      opacity: 0;
+      animation: loaderFade .8s ease .35s forwards;
+    }
+
+    /* steam wisps */
+    .steam {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      height: 44px;
+      margin-top: 20px;
+      opacity: 0;
+      animation: loaderFade .9s ease .6s forwards;
+    }
+    .steam i {
+      display: block;
+      width: 2px;
+      height: 34px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, transparent, rgba(244, 237, 222, .5), transparent);
+      filter: blur(1px);
+      animation: steamRise 2.2s ease-in-out infinite;
+    }
+    .steam i:nth-child(2) { height: 42px; animation-delay: .35s; }
+    .steam i:nth-child(3) { animation-delay: .7s; }
+    @keyframes steamRise {
+      0%, 100% { transform: translateY(6px) scaleY(.75); opacity: .25; }
+      50% { transform: translateY(-6px) scaleY(1.1); opacity: .85; }
+    }
+
+    /* the plate */
+    .plate-wrap { position: relative; width: 210px; height: 210px; margin: 6px auto 0; }
+    .plate-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .plate-rim {
+      fill: none;
+      stroke: var(--gold-bright);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-dasharray: 502;
+      stroke-dashoffset: 502;
+    }
+    .plate-inner { fill: none; stroke: rgba(201, 162, 39, .18); stroke-width: 1; }
+    .plate-outer { fill: none; stroke: rgba(201, 162, 39, .1); stroke-width: 1; stroke-dasharray: 3 7; animation: plateSpin 14s linear infinite; transform-origin: center; }
+    @keyframes plateSpin { to { transform: rotate(360deg); } }
+    .meza-dot {
+      fill: var(--gold-bright);
+      transform-origin: center;
+      transform: scale(0);
+      animation: dotPop .55s var(--ease-back) forwards;
+    }
+    .meza-dot.ember { fill: var(--ember); }
+    @keyframes dotPop { to { transform: scale(1); } }
+
+    /* cycling dish name in plate centre */
+    .plate-word {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .plate-word span {
+      font-family: var(--elegant);
+      font-size: 1.5rem;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--cream);
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .plate-word span.in { animation: wordIn .46s var(--ease) forwards; }
+    .plate-word span.out { animation: wordOut .3s ease forwards; }
+    @keyframes wordIn { to { opacity: 1; transform: translateY(0); } }
+    @keyframes wordOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+
+    /* skewer being built under the plate */
+    .skewer {
+      position: relative;
+      width: min(300px, 64vw);
+      height: 22px;
+      margin: 24px auto 0;
+      opacity: 0;
+      animation: loaderFade .8s ease .5s forwards;
+    }
+    .skewer .rod {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(201, 162, 39, .22);
+      overflow: hidden;
+    }
+    .skewer .rod i {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .skewer .tip {
+      position: absolute;
+      top: 50%;
+      right: -4px;
+      width: 8px;
+      height: 8px;
+      transform: translateY(-50%) rotate(45deg);
+      border-top: 1px solid var(--gold-dim);
+      border-right: 1px solid var(--gold-dim);
+    }
+    .skewer .bit {
+      position: absolute;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      transform: translate(-50%, -50%) scale(0) rotate(45deg);
+      background: var(--surface-2);
+      border: 1px solid var(--gold-bright);
+      animation: bitPop .5s var(--ease-back) forwards;
+    }
+    .skewer .bit.round { border-radius: 50%; background: rgba(217, 107, 43, .35); border-color: var(--ember); }
+    @keyframes bitPop { to { transform: translate(-50%, -50%) scale(1) rotate(45deg); } }
+
+    .loader-count {
+      margin-top: 22px;
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      animation: loaderFade .7s ease .4s forwards;
+    }
+    .loader-status {
+      margin-top: 4px;
+      font-size: .6rem;
+      font-weight: 400;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      padding-left: .4em;
+      opacity: 0;
+      animation: loaderFade .7s ease .55s forwards;
+    }
+    @keyframes loaderFade { to { opacity: 1; } }
+
+    /* ================================================================
+       SCROLL PROGRESS + SIDE DOTS
+    ================================================================ */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 1002;
+      transform-origin: left;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    }
+    .dots-nav {
+      position: fixed;
+      right: 26px;
+      top: 50%;
+      z-index: 900;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 16px;
+    }
+    .dots-nav a { position: relative; width: 10px; height: 10px; display: grid; place-items: center; transition: scale .5s var(--ease); }
+    .dots-nav a::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(244, 237, 222, .3);
+      transition: background .55s ease, transform .55s var(--ease);
+    }
+    .dots-nav a::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      transition: border-color .55s ease, transform .65s var(--ease);
+      transform: scale(.5);
+    }
+    .dots-nav a.active::before { background: var(--gold-bright); }
+    .dots-nav a.active::after { border-color: var(--gold-dim); transform: scale(1); }
+    .dots-nav a .tip {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      padding: 5px 12px;
+      font-size: .58rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--gold-pale);
+      background: rgba(7, 5, 4, .85);
+      border: 1px solid var(--line);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .5s ease, transform .6s var(--ease);
+    }
+    .dots-nav a:hover .tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+    @media (max-width: 940px) { .dots-nav { display: none; } }
+
+    /* ================================================================
+       NAVIGATION
+    ================================================================ */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1000;
+      padding: 26px clamp(20px, 5vw, 64px);
+      transition: padding .7s var(--ease), background .7s ease, border-color .7s ease, transform .8s var(--ease);
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      background: rgba(7, 5, 4, .82);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border-bottom-color: var(--line);
+    }
+    .nav.hidden-up { transform: translateY(-110%); }
+    .nav-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      transition: scale .5s var(--ease), opacity .6s ease;
+    }
+    .brand:hover { opacity: .82; }
+    .brand em { color: var(--gold-bright); font-style: italic; font-weight: 600; }
+    .brand-dot { width: 5px; height: 5px; margin-left: 6px; border-radius: 50%; background: var(--gold-bright); align-self: center; }
+    .nav-links { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); list-style: none; }
+    .nav-links a:not(.nav-book) {
+      position: relative;
+      font-size: .74rem;
+      font-weight: 400;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--cream-soft);
+      padding: 4px 0;
+      transition: color .55s ease, scale .5s var(--ease);
+    }
+    .nav-links a:not(.nav-book)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--gold-bright);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .8s var(--ease);
+    }
+    .nav-links a:not(.nav-book):hover { color: var(--gold-bright); }
+    .nav-links a:not(.nav-book):hover::after { transform: scaleX(1); transform-origin: left; }
+    .nav-book {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      padding: 11px 24px;
+      transition: background .6s ease, color .6s ease, border-color .6s ease, box-shadow .6s ease, scale .5s var(--ease);
+    }
+    .nav-book:hover {
+      background: var(--gold-bright);
+      color: #070504;
+      border-color: var(--gold-bright);
+      box-shadow: 0 8px 32px rgba(232, 193, 90, .25);
+    }
+    .burger { display: flex; align-items: center; gap: 12px; padding: 10px 4px; transition: scale .5s var(--ease); }
+    .burger-label {
+      font-size: .64rem;
+      font-weight: 500;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--cream-soft);
+      transition: color .55s ease;
+    }
+    .burger:hover .burger-label { color: var(--gold-bright); }
+    .burger-icon { display: grid; gap: 6px; width: 26px; }
+    .burger-icon i {
+      display: block;
+      height: 1.5px;
+      background: var(--gold-bright);
+      transition: transform .7s var(--ease), width .7s var(--ease), opacity .5s ease;
+    }
+    .burger-icon i:nth-child(2) { width: 70%; justify-self: end; }
+    .burger:hover .burger-icon i:nth-child(2) { width: 100%; }
+    body.menu-open .burger-icon i:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    body.menu-open .burger-icon i:nth-child(2) { opacity: 0; }
+    body.menu-open .burger-icon i:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+    @media (max-width: 940px) { .nav-links { display: none; } }
+
+    /* ================================================================
+       FULLSCREEN MENU OVERLAY
+    ================================================================ */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      background: #070504;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 1.25s var(--ease);
+      visibility: hidden;
+    }
+    .menu-overlay.open { clip-path: inset(0 0 0% 0); visibility: visible; }
+    .overlay-bgs { position: absolute; inset: 0; overflow: hidden; }
+    .overlay-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 1.2s ease, transform 2.2s var(--ease);
+    }
+    .overlay-bg.active { opacity: .24; transform: scale(1); }
+    .overlay-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, transparent, rgba(7, 5, 4, .82) 75%); }
+    .overlay-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: clamp(90px, 14vh, 140px) clamp(24px, 8vw, 120px) clamp(30px, 6vh, 60px);
+    }
+    .overlay-links { display: grid; align-content: center; gap: clamp(4px, 1.4vh, 14px); counter-reset: menu; }
+    .overlay-links a {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      gap: 22px;
+      width: fit-content;
+      overflow: hidden;
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 7.5vh, 4.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--cream);
+      transition: color .6s ease, scale .6s var(--ease);
+    }
+    .overlay-links a::before {
+      counter-increment: menu;
+      content: "0" counter(menu);
+      font-family: var(--body);
+      font-size: .8rem;
+      font-weight: 400;
+      letter-spacing: .2em;
+      color: var(--gold);
+      transform: translateY(-1.4em);
+    }
+    .overlay-links a .txt { display: inline-block; transform: translateY(120%); transition: transform 1.4s var(--ease); }
+    .menu-overlay.open .overlay-links a .txt { transform: translateY(0); }
+    .overlay-links a:nth-child(1) .txt { transition-delay: .28s; }
+    .overlay-links a:nth-child(2) .txt { transition-delay: .4s; }
+    .overlay-links a:nth-child(3) .txt { transition-delay: .52s; }
+    .overlay-links a:nth-child(4) .txt { transition-delay: .64s; }
+    .overlay-links a:hover { color: var(--gold-bright); }
+    .overlay-links a .txt em { font-style: italic; font-weight: 600; color: var(--gold-bright); }
+    .overlay-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: .66rem;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.1s ease .8s, transform 1.1s var(--ease) .8s;
+    }
+    .menu-overlay.open .overlay-foot { opacity: 1; transform: none; }
+
+    /* ================================================================
+       SHARED PIECES
+    ================================================================ */
+    .section { position: relative; padding: clamp(100px, 12vw, 180px) clamp(20px, 6vw, 84px); }
+    .shell { max-width: 1320px; margin: 0 auto; position: relative; z-index: 2; }
+    .section-head { max-width: 780px; margin-bottom: clamp(48px, 6vw, 84px); }
+    .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .kicker .star { width: 13px; height: 13px; color: var(--gold); flex: 0 0 auto; animation: starSpin 16s linear infinite; }
+    @keyframes starSpin { to { transform: rotate(360deg); } }
+    .kicker::before { content: ""; width: 44px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+    .section-head.center .kicker::after { content: ""; width: 44px; height: 1px; background: linear-gradient(270deg, var(--gold), transparent); }
+    .section-title {
+      font-family: var(--display);
+      font-size: clamp(2.7rem, 6.2vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -.02em;
+      color: var(--cream);
+    }
+    .section-title em { font-style: italic; font-weight: 600; color: var(--gold-bright); }
+    .section-copy {
+      margin-top: 22px;
+      max-width: 580px;
+      color: var(--cream-soft);
+      font-size: clamp(1rem, 1.4vw, 1.1rem);
+      font-weight: 300;
+    }
+    .section-head.center .section-copy { margin-left: auto; margin-right: auto; }
+
+    .split-words .word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+    .split-words .word > span { display: inline-block; transform: translateY(115%); transition: transform 1.5s var(--ease); }
+    .visible .split-words .word > span { transform: translateY(0); }
+    .split-words .word:nth-child(2) > span { transition-delay: .1s; }
+    .split-words .word:nth-child(3) > span { transition-delay: .2s; }
+    .split-words .word:nth-child(4) > span { transition-delay: .3s; }
+    .split-words .word:nth-child(5) > span { transition-delay: .4s; }
+    .split-words .word:nth-child(6) > span { transition-delay: .5s; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+      filter: blur(7px);
+      transition: opacity 1.7s var(--ease), transform 1.7s var(--ease), filter 1.5s var(--ease-soft);
+      transition-delay: var(--reveal-delay, 0s);
+    }
+    .reveal.visible { opacity: 1; transform: none; filter: blur(0); }
+
+    /* ================================================================
+       HERO
+    ================================================================ */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 150px 20px 120px;
+      isolation: isolate;
+      /* Pre-boot: the hero waits behind the loader as a closed arch */
+      clip-path: inset(16% 27% 10% 27% round 340px 340px 14px 14px);
+    }
+    body.booted .hero { animation: heroIris 2.4s var(--ease) .1s forwards; }
+    @keyframes heroIris {
+      from { clip-path: inset(16% 27% 10% 27% round 340px 340px 14px 14px); }
+      to { clip-path: inset(0% 0% 0% 0% round 0px 0px 0px 0px); }
+    }
+    .hero-bg {
+      position: absolute;
+      inset: -7%;
+      z-index: -3;
+      background: url("https://www.libandeli.com/wp-content/uploads/2024/08/Jonkoping_Deluxe-2048x1152.jpg") center/cover;
+      transform: scale(1.18);
+      filter: blur(12px) brightness(.75);
+      will-change: transform, filter;
+    }
+    body.booted .hero-bg {
+      animation: heroUnfold 3s var(--ease) forwards, kenBurns 28s var(--ease-soft) 3s infinite alternate;
+    }
+    @keyframes heroUnfold {
+      from { transform: scale(1.18); filter: blur(12px) brightness(.75); }
+      to { transform: scale(1); filter: blur(0) brightness(1); }
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1) translate(0, 0); }
+      to { transform: scale(1.1) translate(-.8%, -1.6%); }
+    }
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse at 50% 44%, rgba(217, 107, 43, .1), transparent 52%),
+        radial-gradient(ellipse at 50% 42%, rgba(201, 162, 39, .1), transparent 55%),
+        linear-gradient(180deg, rgba(7, 5, 4, .68), rgba(7, 5, 4, .44) 40%, rgba(7, 5, 4, .97) 90%),
+        rgba(7, 5, 4, .44);
+    }
+    .hero-vignette { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at center, transparent 38%, rgba(7, 5, 4, .84)); }
+
+    /* arch frame around hero */
+    .hero-arch {
+      position: absolute;
+      inset: clamp(14px, 2.4vw, 30px);
+      z-index: 1;
+      border: 1px solid rgba(232, 193, 90, .13);
+      border-radius: var(--arch);
+      pointer-events: none;
+    }
+    .hero-arch::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed rgba(232, 193, 90, .09);
+      border-radius: var(--arch);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      width: min(1280px, 94vw);
+      text-align: center;
+      will-change: transform, opacity;
+    }
+    .hero-layer { will-change: transform; }
+    .hero-arabic {
+      font-family: var(--arabic);
+      font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+      color: var(--gold-pale);
+      opacity: 0;
+    }
+    body.booted .hero-arabic { animation: heroRise 2s var(--ease) .55s forwards; }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: clamp(.62rem, 1.2vw, .76rem);
+      font-weight: 400;
+      letter-spacing: .52em;
+      text-transform: uppercase;
+      color: var(--cream-soft);
+      opacity: 0;
+    }
+    body.booted .hero-kicker { animation: heroRise 1.9s var(--ease) .8s forwards; }
+    .hero-kicker::before, .hero-kicker::after {
+      content: "";
+      width: clamp(30px, 6vw, 70px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim));
+    }
+    .hero-kicker::after { background: linear-gradient(270deg, transparent, var(--gold-dim)); }
+    .hero-title {
+      margin-top: 26px;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(3.6rem, 14vw, 12.5rem);
+      line-height: .9;
+      letter-spacing: -.015em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 30px 90px rgba(0, 0, 0, .8);
+    }
+    .hero-title .line { display: block; overflow: hidden; padding-bottom: .07em; margin-bottom: -.07em; }
+    .hero-title .glyph {
+      display: inline-block;
+      transform: translateY(112%) rotate(6deg);
+      transform-origin: 0 100%;
+    }
+    body.booted .hero-title .glyph {
+      animation: glyphRise 1.7s var(--ease) forwards;
+      animation-delay: var(--gd, 0s);
+    }
+    /* LIBAN — hollow outline glyphs */
+    .hero-title .line-1 .glyph {
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(244, 237, 222, .82);
+    }
+    /* DELI — poured gold */
+    .hero-title .line-2 .glyph {
+      color: transparent;
+      background: linear-gradient(105deg, #9C7A1D, var(--gold-bright) 38%, var(--gold-pale) 52%, var(--gold-bright) 66%, #9C7A1D);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    body.booted .hero-title .line-2 .glyph {
+      animation: glyphRise 1.7s var(--ease) forwards, goldSheen 8s ease-in-out 3.6s infinite;
+      animation-delay: var(--gd, 0s), 3.6s;
+    }
+    @keyframes glyphRise { to { transform: translateY(0) rotate(0); } }
+    @keyframes goldSheen {
+      0%, 74%, 100% { background-position: 0% 50%; }
+      84% { background-position: -120% 50%; }
+    }
+    .hero-tagline {
+      margin-top: 32px;
+      font-family: var(--elegant);
+      font-size: clamp(1.4rem, 3.2vw, 2.3rem);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--cream);
+      opacity: 0;
+    }
+    body.booted .hero-tagline { animation: heroRise 1.9s var(--ease) 1.5s forwards; }
+    .hero-sub {
+      margin: 14px auto 0;
+      max-width: 660px;
+      font-size: .8rem;
+      font-weight: 300;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      opacity: 0;
+    }
+    body.booted .hero-sub { animation: heroRise 1.9s var(--ease) 1.75s forwards; }
+    @keyframes heroFade { to { opacity: 1; } }
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(26px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 44px;
+      opacity: 0;
+    }
+    body.booted .hero-actions { animation: heroRise 1.9s var(--ease) 2s forwards; }
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 0 36px;
+      border-radius: 999px;
+      overflow: hidden;
+      font-size: .74rem;
+      font-weight: 500;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      transition: transform .8s var(--ease), box-shadow .8s ease, border-color .6s ease, color .6s ease, background .6s ease, scale .5s var(--ease);
+      will-change: transform;
+    }
+    .btn-primary {
+      color: #070504;
+      background: linear-gradient(120deg, var(--gold), var(--gold-bright) 55%, var(--gold));
+      background-size: 180% 100%;
+      box-shadow: 0 14px 44px rgba(201, 162, 39, .22);
+    }
+    .btn-primary:hover { background-position: 100% 0; box-shadow: 0 20px 60px rgba(232, 193, 90, .32); }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%);
+      transform: translateX(-110%);
+      transition: transform 1.3s var(--ease);
+    }
+    .btn-primary:hover::after { transform: translateX(110%); }
+    .btn-ghost {
+      border: 1px solid rgba(244, 237, 222, .28);
+      color: var(--cream);
+      background: rgba(244, 237, 222, .03);
+      backdrop-filter: blur(6px);
+    }
+    .btn-ghost:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+    .btn .arr { transition: transform .7s var(--ease); font-family: var(--body); }
+    .btn:hover .arr { transform: translateX(6px); }
+
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 42px;
+      z-index: 3;
+      transform: translateX(-50%);
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      color: var(--cream-faint);
+      font-size: .62rem;
+      letter-spacing: .44em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: scale .5s var(--ease);
+    }
+    body.booted .scroll-cue { animation: heroFade 1.9s ease 2.7s forwards; }
+    /* trailing letter-space compensation keeps the word optically centered */
+    .scroll-cue .cue-txt { margin-right: -.44em; transition: color .6s ease, letter-spacing .8s var(--ease), margin-right .8s var(--ease); }
+    .scroll-cue:hover .cue-txt { color: var(--gold-bright); letter-spacing: .56em; margin-right: -.56em; }
+    .scroll-cue .stem { width: 1px; height: 56px; background: rgba(201, 162, 39, .2); overflow: hidden; position: relative; transition: height .8s var(--ease); }
+    .scroll-cue:hover .stem { height: 72px; }
+    .scroll-cue .stem::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 40%;
+      background: var(--gold-bright);
+      animation: stemDrop 2.1s var(--ease-soft) infinite;
+    }
+    @keyframes stemDrop {
+      from { transform: translateY(-110%); }
+      to { transform: translateY(280%); }
+    }
+
+    /* ================================================================
+       MARQUEE — Swedish × Arabic
+    ================================================================ */
+    .marquee {
+      position: relative;
+      padding: 38px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-2);
+      overflow: hidden;
+    }
+    .marquee-track { display: flex; width: max-content; animation: marqueeRun 70s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeRun { to { transform: translateX(-50%); } }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 30px;
+      padding-right: 30px;
+      font-family: var(--elegant);
+      font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+      font-style: italic;
+      white-space: nowrap;
+      color: var(--cream-soft);
+    }
+    .marquee-item .ar {
+      font-family: var(--arabic);
+      font-style: normal;
+      font-size: .88em;
+      color: var(--gold-dim);
+      transition: color .8s ease;
+    }
+    .marquee:hover .marquee-item .ar { color: var(--gold-bright); }
+    .marquee-item .diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); flex: 0 0 auto; }
+
+    /* ================================================================
+       ABOUT — arch portrait
+    ================================================================ */
+    .about { background: linear-gradient(180deg, var(--bg) 0%, #0D0A0C 50%, var(--bg) 100%); overflow: hidden; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(320px, .96fr);
+      gap: clamp(44px, 7vw, 100px);
+      align-items: center;
+    }
+    .about-copy .lead {
+      margin-top: 26px;
+      font-family: var(--elegant);
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--cream);
+    }
+    .about-copy .lead::first-letter {
+      float: left;
+      margin: .08em .14em 0 0;
+      font-family: var(--display);
+      font-size: 3.3em;
+      font-weight: 700;
+      line-height: .82;
+      color: var(--gold-bright);
+    }
+    .about-copy > p:not(.lead) { margin-top: 20px; color: var(--cream-soft); font-size: 1.02rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 44px;
+      padding-top: 36px;
+      border-top: 1px solid var(--line);
+    }
+    .stat .num {
+      display: flex;
+      align-items: baseline;
+      font-family: var(--display);
+      font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .num sup { font-size: .5em; margin-left: 2px; color: var(--gold); }
+    .stat .label {
+      display: block;
+      margin-top: 8px;
+      font-size: .68rem;
+      font-weight: 400;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+    }
+    .about-visual { position: relative; }
+    .about-image {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--arch);
+      box-shadow: 0 46px 120px rgba(0, 0, 0, .55);
+    }
+    .about-image .curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: var(--bg-3);
+      transform-origin: top;
+      transition: transform 2s var(--ease) .15s;
+    }
+    .about-visual.visible .about-image .curtain { transform: scaleY(0); }
+    .about-image img {
+      width: 100%;
+      height: clamp(500px, 58vw, 680px);
+      object-fit: cover;
+      transform: scale(1.12);
+      will-change: transform;
+    }
+    .about-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, transparent 42%, rgba(7, 5, 4, .84));
+    }
+    .about-image .quote {
+      position: absolute;
+      left: clamp(22px, 4vw, 40px);
+      right: clamp(22px, 4vw, 40px);
+      bottom: clamp(22px, 4vw, 36px);
+      z-index: 4;
+      text-align: center;
+      font-family: var(--elegant);
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--cream);
+    }
+    .about-image .quote strong { color: var(--gold-bright); font-weight: 600; }
+    .about-visual::before {
+      content: "";
+      position: absolute;
+      inset: 30px -26px -26px 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--arch);
+      z-index: -1;
+    }
+    .rituals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; }
+    .ritual {
+      padding: 22px 18px;
+      border: 1px solid var(--line);
+      background: rgba(244, 237, 222, .02);
+      transition: border-color .7s ease, background .7s ease, transform .9s var(--ease);
+    }
+    .ritual:hover { border-color: var(--line-strong); background: rgba(201, 162, 39, .05); transform: translateY(-5px); }
+    .ritual svg { width: 26px; height: 26px; color: var(--gold-bright); margin-bottom: 12px; }
+    .ritual strong { display: block; font-family: var(--display); font-size: 1.06rem; font-weight: 600; color: var(--cream); }
+    .ritual span { display: block; margin-top: 4px; color: var(--cream-faint); font-size: .8rem; line-height: 1.5; }
+
+    /* ================================================================
+       CHAPTERS — pinned scrollytelling with arch stage
+    ================================================================ */
+    .chapters { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(40px, 6vw, 90px);
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 6vw, 84px);
+    }
+    .chapters-visual { position: relative; }
+    .chapters-sticky { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
+    .chapters-stage {
+      position: relative;
+      width: min(100%, 520px);
+      height: min(76vh, 680px);
+      overflow: hidden;
+      border-radius: var(--arch);
+      box-shadow: 0 50px 130px rgba(0, 0, 0, .65);
+    }
+    .chapter-img { position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s var(--ease-soft); }
+    .chapter-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 7s var(--ease-soft); }
+    .chapter-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, transparent 40%, rgba(7, 5, 4, .72)); }
+    .chapter-img.active { opacity: 1; }
+    .chapter-img.active img { transform: scale(1); }
+    .chapters-index {
+      position: absolute;
+      bottom: clamp(20px, 3vw, 34px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-family: var(--display);
+      font-size: .95rem;
+      letter-spacing: .14em;
+      color: var(--cream-soft);
+    }
+    .chapters-index .current { color: var(--gold-bright); font-size: 1.5rem; font-weight: 700; }
+    .chapters-copy { padding: 22vh 0 24vh; display: grid; gap: 38vh; }
+    .chapter { opacity: .2; transform: translateY(14px); transition: opacity 1.2s ease, transform 1.2s var(--ease); }
+    .chapter.active { opacity: 1; transform: none; }
+    .chapter .ch-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .44em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .chapter .ch-num::before { content: ""; width: 36px; height: 1px; background: var(--gold-dim); }
+    .chapter h3 {
+      margin-top: 16px;
+      font-family: var(--display);
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--cream);
+    }
+    .chapter h3 em { font-style: italic; font-weight: 600; color: var(--gold-bright); }
+    .chapter p { margin-top: 18px; max-width: 460px; color: var(--cream-soft); font-size: 1.02rem; }
+    .chapter .ch-detail {
+      margin-top: 22px;
+      padding-left: 18px;
+      border-left: 1px solid var(--gold-dim);
+      font-family: var(--elegant);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold-pale);
+    }
+    @media (max-width: 940px) {
+      .chapters-grid { grid-template-columns: 1fr; }
+      .chapters-visual { display: none; }
+      .chapters-copy { padding: 90px 0; gap: 70px; }
+      .chapter { opacity: 1; transform: none; }
+    }
+
+    /* ================================================================
+       MENU — the menu book
+    ================================================================ */
+    .menu { background: var(--bg); }
+    .menu::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, .06), transparent 46%);
+      pointer-events: none;
+    }
+    .lunch-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      max-width: 880px;
+      margin: 0 auto clamp(40px, 5vw, 56px);
+      padding: 16px 28px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(201, 162, 39, .09), rgba(201, 162, 39, .03));
+      text-align: center;
+    }
+    .lunch-strip strong { font-family: var(--display); font-size: 1.1rem; font-weight: 700; color: var(--gold-bright); white-space: nowrap; }
+    .lunch-strip span { font-size: .84rem; letter-spacing: .06em; color: var(--cream-soft); }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(16px, 3vw, 38px);
+      margin-bottom: clamp(38px, 5vw, 56px);
+    }
+    .tab {
+      position: relative;
+      padding: 10px 2px;
+      font-size: .74rem;
+      font-weight: 400;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      transition: color .55s ease, scale .5s var(--ease);
+    }
+    .tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--gold-bright);
+      transform: scaleX(0);
+      transition: transform .8s var(--ease);
+    }
+    .tab:hover { color: var(--cream); }
+    .tab.active { color: var(--gold-bright); }
+    .tab.active::after { transform: scaleX(1); }
+
+    .menu-book { max-width: 900px; margin: 0 auto; border-top: 1px solid var(--line); }
+    .mrow {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: clamp(14px, 2.6vw, 28px);
+      padding: clamp(20px, 3vw, 28px) clamp(4px, 1.5vw, 14px);
+      border-bottom: 1px solid var(--line);
+      transition: background .8s ease, scale .6s var(--ease);
+    }
+    .mrow::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gold-bright);
+      transform: scaleY(0);
+      transition: transform .8s var(--ease);
+    }
+    .mrow:hover { background: linear-gradient(90deg, rgba(201, 162, 39, .06), transparent 70%); }
+    .mrow:hover::before { transform: scaleY(1); }
+    .mrow.hidden { display: none; }
+    .mrow .idx {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--gold-dim);
+      min-width: 2.2em;
+      transition: color .6s ease;
+    }
+    .mrow:hover .idx { color: var(--gold-bright); }
+    .mrow-main { min-width: 0; }
+    .mrow-name {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+    .mrow-name h3 {
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+      font-weight: 700;
+      color: var(--cream);
+      transition: color .6s ease, transform .9s var(--ease);
+    }
+    .mrow:hover .mrow-name h3 { color: var(--gold-bright); transform: translateX(9px); }
+    .mrow-tag {
+      padding: 4px 11px;
+      font-size: .56rem;
+      font-weight: 500;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: #070504;
+      background: var(--gold-bright);
+      border-radius: 2px;
+      transform: translateY(-2px);
+    }
+    .mrow-chip {
+      padding: 4px 11px;
+      border: 1px solid var(--line);
+      font-size: .56rem;
+      font-weight: 400;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      border-radius: 2px;
+      transition: border-color .6s ease, color .6s ease;
+    }
+    .mrow:hover .mrow-chip { border-color: rgba(201, 162, 39, .34); color: var(--gold-pale); }
+    .mrow-main p { margin-top: 8px; max-width: 560px; color: var(--cream-soft); font-size: .9rem; line-height: 1.6; }
+    .mrow-price {
+      display: flex;
+      align-items: baseline;
+      gap: clamp(10px, 3vw, 26px);
+      justify-self: end;
+    }
+    .mrow-price .dots {
+      width: clamp(20px, 6vw, 70px);
+      border-bottom: 1px dotted rgba(201, 162, 39, .36);
+      transform: translateY(-5px);
+    }
+    .mrow-price .price {
+      font-family: var(--display);
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      font-weight: 700;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+    .mrow-thumb { display: none; }
+    @media (max-width: 720px) {
+      .mrow { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .mrow .idx { display: none; }
+      .mrow-thumb {
+        display: block;
+        width: 62px;
+        height: 74px;
+        overflow: hidden;
+        border-radius: 99px 99px 0 0;
+        align-self: center;
+        flex: 0 0 auto;
+      }
+      .mrow-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .mrow-price .dots { display: none; }
+    }
+
+    /* floating photo that follows the cursor over the menu book */
+    .menu-float {
+      position: fixed;
+      z-index: 600;
+      width: 270px;
+      height: 340px;
+      overflow: hidden;
+      border-radius: 135px 135px 6px 6px;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, .65), 0 0 0 1px rgba(232, 193, 90, .18);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(.86);
+      transition: opacity .7s ease, transform 1s var(--ease);
+      will-change: transform;
+    }
+    .menu-float.on { opacity: 1; transform: scale(1); }
+    .menu-float img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.12);
+      transition: opacity .8s ease, transform 1.6s var(--ease);
+    }
+    .menu-float img.active { opacity: 1; transform: scale(1); }
+    .menu-float::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,5,4,.12), transparent 40%, rgba(7,5,4,.3)); }
+    @media (pointer: coarse), (max-width: 940px) { .menu-float { display: none; } }
+
+    .meza-note {
+      max-width: 900px;
+      margin: clamp(30px, 4vw, 44px) auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-family: var(--elegant);
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--cream-soft);
+    }
+    .meza-note em { color: var(--gold-bright); font-style: inherit; }
+
+    /* ================================================================
+       HORIZONTAL GALLERY — arches drifting past
+    ================================================================ */
+    .hwrap { position: relative; background: linear-gradient(180deg, var(--bg), #0D0A0C 55%, var(--bg)); }
+    .hwrap-head { padding: clamp(100px, 12vw, 170px) clamp(20px, 6vw, 84px) 0; }
+    .hsticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+    .htrack {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(24px, 4vw, 60px);
+      padding: 0 clamp(20px, 6vw, 84px);
+      will-change: transform;
+    }
+    .hpanel {
+      position: relative;
+      flex: 0 0 auto;
+      width: clamp(280px, 40vw, 520px);
+      height: min(68vh, 640px);
+      overflow: hidden;
+      border-radius: var(--arch);
+      box-shadow: 0 40px 110px rgba(0, 0, 0, .6);
+    }
+    .hpanel:nth-child(even) { height: min(58vh, 540px); }
+    .hpanel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.14);
+      transition: transform 2.4s var(--ease);
+      will-change: transform;
+    }
+    .hpanel:hover img { transform: scale(1.05); }
+    .hpanel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, transparent 38%, rgba(7, 5, 4, .88)); }
+    .hpanel-caption {
+      position: absolute;
+      z-index: 2;
+      left: clamp(20px, 4vw, 40px);
+      bottom: clamp(20px, 4vw, 36px);
+      right: clamp(20px, 4vw, 40px);
+      text-align: center;
+    }
+    .hpanel-caption .cap-note {
+      font-size: .64rem;
+      font-weight: 400;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--gold-pale);
+    }
+    .hpanel-caption h3 {
+      margin-top: 8px;
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--cream);
+    }
+    .hpanel .hpanel-num {
+      position: absolute;
+      z-index: 2;
+      top: clamp(26px, 4vw, 44px);
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: rgba(244, 237, 222, .55);
+    }
+    .hprogress {
+      position: absolute;
+      left: clamp(20px, 6vw, 84px);
+      right: clamp(20px, 6vw, 84px);
+      bottom: clamp(26px, 5vh, 50px);
+      height: 1px;
+      background: rgba(201, 162, 39, .16);
+    }
+    .hprogress i { position: absolute; inset: 0; background: var(--gold-bright); transform-origin: left; transform: scaleX(0); }
+    /* Touch devices get a manual swipe gallery; every mouse/trackpad viewport
+       (including narrow windows) keeps the pinned scroll-driven scrub */
+    @media (pointer: coarse) {
+      .hwrap-tall { height: auto !important; }
+      .hsticky { position: static; height: auto; padding: 60px 0 90px; }
+      .htrack { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; transform: none !important; align-items: center; }
+      .hpanel, .hpanel:nth-child(even) { scroll-snap-align: center; width: 76vw; height: 62vh; }
+      .hprogress { display: none; }
+    }
+
+    /* ================================================================
+       GRAND QUOTE — scrubbed words, Arabic watermark
+    ================================================================ */
+    .quote-wrap { position: relative; height: 220vh; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .quote-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 0 clamp(20px, 6vw, 84px);
+      overflow: hidden;
+    }
+    .quote-mark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--arabic);
+      font-size: clamp(9rem, 26vw, 22rem);
+      line-height: 1;
+      color: rgba(201, 162, 39, .06);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .quote-sticky blockquote {
+      max-width: 1000px;
+      text-align: center;
+      font-family: var(--elegant);
+      font-size: clamp(1.8rem, 4.6vw, 3.9rem);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--cream);
+    }
+    .quote-sticky blockquote .qw {
+      display: inline-block;
+      opacity: .1;
+      filter: blur(3px);
+      transform: translateY(.2em);
+      transition: opacity .8s ease, filter .8s ease, transform 1s var(--ease);
+    }
+    .quote-sticky blockquote .qw.lit { opacity: 1; filter: blur(0); transform: none; }
+    .quote-sticky blockquote .qw.gold { color: var(--gold-bright); }
+    .quote-cite {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 34px;
+      font-family: var(--body);
+      font-style: normal;
+      font-size: .7rem;
+      letter-spacing: .42em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+    }
+    .quote-cite::before, .quote-cite::after { content: ""; width: 40px; height: 1px; background: var(--gold-dim); }
+
+    /* ================================================================
+       CONTACT
+    ================================================================ */
+    .contact { background: radial-gradient(ellipse at 50% 100%, rgba(201, 162, 39, .07), transparent 55%), var(--bg); }
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 26px); }
+    .contact-card {
+      position: relative;
+      min-height: 300px;
+      padding: 44px 30px 36px;
+      border: 1px solid var(--line);
+      border-radius: 140px 140px 4px 4px;
+      background: linear-gradient(160deg, rgba(244, 237, 222, .035), rgba(244, 237, 222, .008));
+      text-align: center;
+      overflow: hidden;
+      transition: transform 1s var(--ease), border-color .8s ease, box-shadow 1s ease;
+    }
+    .contact-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      transform: scaleX(0);
+      transition: transform 1.2s var(--ease);
+    }
+    .contact-card:hover { transform: translateY(-10px); border-color: rgba(201, 162, 39, .32); box-shadow: 0 34px 90px rgba(0, 0, 0, .45); }
+    .contact-card:hover::before { transform: scaleX(1); }
+    .contact-icon {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 22px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+      color: var(--gold-bright);
+      transition: background .7s ease, color .7s ease, transform .9s var(--ease);
+    }
+    .contact-card:hover .contact-icon { background: var(--gold-bright); color: #070504; transform: rotate(-6deg) scale(1.06); }
+    .contact-icon svg { width: 23px; height: 23px; }
+    .contact-card h3 { font-family: var(--display); font-size: 1.45rem; font-weight: 700; color: var(--cream); margin-bottom: 14px; }
+    .contact-card p, .hours li { color: var(--cream-soft); font-size: .94rem; }
+    .hours { max-width: 250px; margin: 0 auto; list-style: none; text-align: left; }
+    .hours li {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(201, 162, 39, .1);
+      font-size: .9rem;
+    }
+    .hours li:last-child { border-bottom: 0; }
+    .hours li.today { color: var(--gold-bright); font-weight: 500; }
+    .hours li.today span:last-child::after {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-left: 9px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold-bright);
+      vertical-align: middle;
+    }
+    .loc-links { display: grid; gap: 9px; margin-top: 16px; justify-items: center; }
+    .loc-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: .86rem;
+      color: var(--gold-pale);
+      transition: color .55s ease, scale .5s var(--ease);
+    }
+    .loc-links a svg { width: 15px; height: 15px; flex: 0 0 auto; transition: transform .7s var(--ease); }
+    .loc-links a:hover svg { transform: translateX(3px) scale(1.12); }
+    .loc-links a:hover { color: var(--gold-bright); }
+    .cta-row { display: grid; place-items: center; gap: 34px; margin-top: clamp(56px, 7vw, 84px); }
+    .big-cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 68px;
+      padding: 0 clamp(40px, 7vw, 84px);
+      border-radius: 999px;
+      color: #070504;
+      background: linear-gradient(120deg, var(--gold), var(--gold-bright) 55%, var(--gold));
+      background-size: 180% 100%;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      box-shadow: 0 22px 70px rgba(201, 162, 39, .25);
+      transition: transform .9s var(--ease), box-shadow .9s ease, background-position 1s ease, scale .5s var(--ease);
+      will-change: transform;
+    }
+    .big-cta:hover { background-position: 100% 0; box-shadow: 0 28px 90px rgba(232, 193, 90, .38); }
+    .big-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .55) 50%, transparent 68%);
+      transform: translateX(-115%);
+      transition: transform 1.4s var(--ease);
+    }
+    .big-cta:hover::after { transform: translateX(115%); }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .5);
+      transform: translate(-50%, -50%) scale(0);
+      animation: rippleGrow .75s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleGrow { to { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
+    .spark {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9000;
+      background: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(232, 193, 90, .9);
+    }
+    .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+    .social {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--cream-soft);
+      transition: transform .8s var(--ease), color .6s ease, background .6s ease, border-color .6s ease, scale .5s var(--ease);
+    }
+    .social svg { width: 19px; height: 19px; }
+    .social:hover { transform: translateY(-6px); color: #070504; background: var(--gold-bright); border-color: var(--gold-bright); }
+    @media (max-width: 940px) {
+      .contact-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    }
+
+    /* ================================================================
+       FOOTER — Sahtein
+    ================================================================ */
+    footer {
+      position: relative;
+      padding: clamp(80px, 10vw, 130px) clamp(20px, 6vw, 84px) 46px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-2);
+      overflow: hidden;
+    }
+    .footer-word {
+      position: absolute;
+      left: 50%;
+      bottom: -.28em;
+      transform: translateX(-50%);
+      font-family: var(--arabic);
+      font-size: clamp(7rem, 22vw, 22rem);
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      color: rgba(201, 162, 39, .05);
+      pointer-events: none;
+      user-select: none;
+    }
+    .footer-inner { position: relative; z-index: 2; text-align: center; }
+    .footer-sahtein {
+      font-family: var(--elegant);
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+    .footer-sahtein-note { margin-top: 4px; font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cream-faint); }
+    .footer-logo { margin-top: 34px; font-family: var(--display); font-size: 1.9rem; font-weight: 700; letter-spacing: .06em; }
+    .footer-logo em { color: var(--gold-bright); font-style: italic; font-weight: 600; }
+    footer .foot-legal { margin-top: 18px; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(244, 237, 222, .35); }
+    .to-top {
+      display: inline-grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      margin-top: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--gold-bright);
+      transition: border-color .6s ease, background .6s ease, color .6s ease, transform .8s var(--ease), scale .5s var(--ease);
+    }
+    .to-top:hover { background: var(--gold-bright); color: #070504; border-color: var(--gold-bright); transform: translateY(-6px); }
+    .to-top svg { width: 20px; height: 20px; }
+
+    /* ================================================================
+       RESPONSIVE
+    ================================================================ */
+    @media (max-width: 940px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .about-visual { order: -1; }
+      .about-visual::before { display: none; }
+      .quote-wrap { height: auto; }
+      .quote-sticky { position: static; height: auto; padding: 110px clamp(20px, 6vw, 84px); }
+      .quote-sticky blockquote .qw { opacity: 1; filter: none; transform: none; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding-top: 130px; }
+      .hero-arch { inset: 10px; }
+      .hero-kicker { letter-spacing: .3em; gap: 10px; }
+      .hero-kicker::before, .hero-kicker::after { width: 18px; }
+      .hero-sub { letter-spacing: .18em; padding: 0 10px; }
+      .rituals { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .burger-label { display: none; }
+      .lunch-strip { border-radius: 20px; }
+    }
+
+    /* ================================================================
+       PRESS FEEDBACK + FOCUS — every interaction answers back
+    ================================================================ */
+    a, button, input, select { -webkit-tap-highlight-color: transparent; }
+    .btn:active, .big-cta:active, .nav-book:active, .social:active, .to-top:active,
+    .burger:active, .tab:active, .brand:active,
+    .overlay-links a:active, .nav-links a:not(.nav-book):active, .loc-links a:active,
+    .dots-nav a:active, .scroll-cue:active { scale: .95; }
+    .mrow:active { scale: .988; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 1px solid var(--gold-bright);
+      outline-offset: 5px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="loading">
+  <div class="grain" aria-hidden="true"></div>
+
+  <p class="side-label" aria-hidden="true">Jönköping <i>·</i> Linköping <i>·</i> Libanesisk Restaurang</p>
+
+  <!-- LOADER — the plating ritual -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-curtain top"></div>
+    <div class="loader-curtain bottom"></div>
+    <div class="loader-inner">
+      <div>
+        <p class="loader-brand">LIBAN <em>DELI</em></p>
+        <p class="loader-ar">أهلاً وسهلاً</p>
+        <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="plate-wrap" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <circle class="plate-outer" cx="100" cy="100" r="92"/>
+            <circle class="plate-rim" id="plateRim" cx="100" cy="100" r="80"/>
+            <circle class="plate-inner" cx="100" cy="100" r="56"/>
+            <circle class="meza-dot" cx="100" cy="32" r="5" style="animation-delay:.5s"/>
+            <circle class="meza-dot ember" cx="148" cy="52" r="5" style="animation-delay:.85s"/>
+            <circle class="meza-dot" cx="168" cy="100" r="5" style="animation-delay:1.2s"/>
+            <circle class="meza-dot ember" cx="148" cy="148" r="5" style="animation-delay:1.55s"/>
+            <circle class="meza-dot" cx="100" cy="168" r="5" style="animation-delay:1.9s"/>
+            <circle class="meza-dot ember" cx="52" cy="148" r="5" style="animation-delay:2.25s"/>
+            <circle class="meza-dot" cx="32" cy="100" r="5" style="animation-delay:2.6s"/>
+            <circle class="meza-dot ember" cx="52" cy="52" r="5" style="animation-delay:2.95s"/>
+          </svg>
+          <div class="plate-word"><span id="plateWord">Hoummos</span></div>
+        </div>
+        <div class="skewer" aria-hidden="true">
+          <span class="rod"><i id="skewerFill"></i></span>
+          <span class="bit" style="left:14%; animation-delay:.7s"></span>
+          <span class="bit round" style="left:30%; animation-delay:1.15s"></span>
+          <span class="bit" style="left:46%; animation-delay:1.6s"></span>
+          <span class="bit round" style="left:62%; animation-delay:2.05s"></span>
+          <span class="bit" style="left:78%; animation-delay:2.5s"></span>
+          <span class="tip"></span>
+        </div>
+        <p class="loader-count"><span id="loadCount">00</span>%</p>
+        <p class="loader-status" id="loadStatus">Tänder grillen</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- SIDE DOT NAV -->
+  <nav class="dots-nav" id="dotsNav" aria-label="Sektionsnavigation">
+    <a href="#hem" data-hover><span class="tip">Hem</span></a>
+    <a href="#historia" data-hover><span class="tip">Om Oss</span></a>
+    <a href="#kapitel" data-hover><span class="tip">Kapitel</span></a>
+    <a href="#meny" data-hover><span class="tip">Meny</span></a>
+    <a href="#upplevelsen" data-hover><span class="tip">Upplevelsen</span></a>
+    <a href="#kontakt" data-hover><span class="tip">Besök Oss</span></a>
+  </nav>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav" aria-label="Huvudnavigation">
+    <div class="nav-inner">
+      <a class="brand" href="#hem" aria-label="Liban Deli hem" data-hover>
+        LIBAN&nbsp;<em>Deli</em><span class="brand-dot"></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#historia" data-hover>Om Oss</a></li>
+        <li><a href="#meny" data-hover>Vår Meny</a></li>
+        <li><a href="#upplevelsen" data-hover>Upplevelsen</a></li>
+        <li><a class="nav-book" href="https://www.foodora.se/restaurant/faf1/liban-deli" target="_blank" rel="noopener" data-hover>Beställ Online</a></li>
+      </ul>
+      <button class="burger" id="burger" aria-label="Öppna meny" aria-expanded="false" data-hover>
+        <span class="burger-label">Meny</span>
+        <span class="burger-icon"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- FULLSCREEN MENU OVERLAY -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <div class="overlay-bgs" aria-hidden="true">
+      <div class="overlay-bg" data-bg="historia" style="background-image:url('https://www.libandeli.com/wp-content/uploads/2026/02/Jonkoping_Oriental-1536x864.jpg')"></div>
+      <div class="overlay-bg" data-bg="meny" style="background-image:url('https://www.libandeli.com/wp-content/uploads/2024/08/Jonkoping_Deluxe-1536x864.jpg')"></div>
+      <div class="overlay-bg" data-bg="upplevelsen" style="background-image:url('https://www.libandeli.com/wp-content/uploads/2015/12/9.-FATTOUSH.jpg')"></div>
+      <div class="overlay-bg" data-bg="kontakt" style="background-image:url('https://www.libandeli.com/wp-content/uploads/2024/08/Jonkoping_Royal-1536x864.jpg')"></div>
+      <div class="overlay-shade"></div>
+    </div>
+    <div class="overlay-inner">
+      <nav class="overlay-links" aria-label="Fullskärmsmeny">
+        <a href="#historia" data-preview="historia" data-hover><span class="txt">Om <em>Oss</em></span></a>
+        <a href="#meny" data-preview="meny" data-hover><span class="txt">Vår <em>Meny</em></span></a>
+        <a href="#upplevelsen" data-preview="upplevelsen" data-hover><span class="txt">Upplevelsen</span></a>
+        <a href="#kontakt" data-preview="kontakt" data-hover><span class="txt">Besök <em>Oss</em></span></a>
+      </nav>
+      <div class="overlay-foot">
+        <span>Jönköping · Linköping</span>
+        <span>036-127 799 · 013-16 23 23</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero" id="hem">
+    <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-arch" aria-hidden="true"></div>
+    <div class="hero-content" id="heroContent">
+      <div class="hero-layer" data-depth="14">
+        <p class="hero-arabic" lang="ar">أهلاً وسهلاً</p>
+        <p class="hero-kicker">Jönköping · Linköping</p>
+      </div>
+      <div class="hero-layer" data-depth="26">
+        <h1 class="hero-title" id="heroTitle" aria-label="Liban Deli">
+          <span class="line line-1" data-line="LIBAN"></span>
+          <span class="line line-2" data-line="DELI"></span>
+        </h1>
+      </div>
+      <div class="hero-layer" data-depth="16">
+        <p class="hero-tagline">Autentisk libanesisk matupplevelse</p>
+        <p class="hero-sub">Grillspett · Nära 30 sorters meza · Familjebrickor · Take away & catering</p>
+        <div class="hero-actions">
+          <a href="#meny" class="btn btn-primary" data-hover data-magnetic><span>Utforska Menyn</span><span class="arr">→</span></a>
+          <a href="https://www.foodora.se/restaurant/faf1/liban-deli" target="_blank" rel="noopener" class="btn btn-ghost" data-hover data-magnetic><span>Beställ på Foodora</span></a>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#historia" data-hover aria-label="Scrolla ner till Om Oss">
+      <span class="stem"></span>
+      <span class="cue-txt">Scrolla</span>
+    </a>
+  </header>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section about" id="historia">
+    <div class="shell about-grid">
+      <div class="about-copy reveal">
+        <span class="kicker"><svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 7.2L21 4.8l-4.8 6L24 12l-7.8 1.2L21 19.2l-6.6-2.4L12 24l-2.4-7.2L3 19.2l4.8-6L0 12l7.8-1.2L3 4.8l6.6 2.4L12 0Z"/></svg>Om Liban Deli</span>
+        <h2 class="section-title split-words" data-split>Beirut, serverad med <em>generositet.</em></h2>
+        <p class="lead">På Liban Deli lagar vi äkta libanesisk mat av högkvalitativa råvaror — klassiska meza, marinerade grillspett och fat som är gjorda för att delas.</p>
+        <p>Du hittar oss på Barnarpsgatan på Väster i Jönköping och på Snickaregatan i Linköping. Vi har öppet både lunch och middag med fulla rättigheter, och erbjuder även take away och catering. Välj dina favoriter bland nära 30 olika kalla och varma meza — från silkeslen hummus och valnötsröra till krispig falafel.</p>
+        <div class="stats">
+          <div class="stat">
+            <span class="num"><span data-count="30">0</span><sup>~</sup></span>
+            <span class="label">Sorters meza</span>
+          </div>
+          <div class="stat">
+            <span class="num"><span data-count="2">0</span></span>
+            <span class="label">Städer</span>
+          </div>
+          <div class="stat">
+            <span class="num"><span data-count="12">0</span></span>
+            <span class="label">Grillspett på brickan</span>
+          </div>
+        </div>
+        <div class="rituals">
+          <div class="ritual" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-5 5-10 5-10Z"/><path d="M12 14s2-2 2-4"/></svg>
+            <strong>Grillspett</strong><span>Marinerade, med pommes, bulgur eller ris.</span>
+          </div>
+          <div class="ritual" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12c7-9 14-7 14-7s2 12-8 14c-4 1-6-2-6-7Z"/><path d="M5 19c4-5 8-8 14-14"/></svg>
+            <strong>Vegetariskt & veganskt</strong><span>Mycket glutenfritt och laktosfritt.</span>
+          </div>
+          <div class="ritual" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10h16"/><path d="M6 10l2 10h8l2-10"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+            <strong>Take away & catering</strong><span>Familjebrickor för 4 eller 6 personer.</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal" style="--reveal-delay:.15s">
+        <figure class="about-image">
+          <span class="curtain" aria-hidden="true"></span>
+          <img id="aboutImg" src="https://www.libandeli.com/wp-content/uploads/2023/12/DSC6034.jpg" alt="Liban Deli — libanesiska rätter och grillspett" loading="lazy">
+          <figcaption class="quote">"Ett bord ska kännas som en <strong>inbjudan</strong>, inte en beställning."</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section class="chapters" id="kapitel">
+    <div class="chapters-grid">
+      <div class="chapters-visual">
+        <div class="chapters-sticky">
+          <div class="chapters-stage">
+            <div class="chapter-img active"><img src="https://www.libandeli.com/wp-content/uploads/2024/08/Jonkoping_Deluxe-1536x864.jpg" alt="De Luxe — grillspett med åtta meza" loading="lazy"></div>
+            <div class="chapter-img"><img src="https://www.libandeli.com/wp-content/uploads/2015/12/1.-HOUMMOS.jpg" alt="Hoummos — kikärtsröra med sesampasta" loading="lazy"></div>
+            <div class="chapter-img"><img src="https://www.libandeli.com/wp-content/uploads/2025/12/Jonkoping_Barnmeny-1536x864.jpg" alt="Barnmeny — grillspett med två meza" loading="lazy"></div>
+            <div class="chapters-index" aria-hidden="true"><span class="current" id="chapterCurrent">01</span> / 03</div>
+          </div>
+        </div>
+      </div>
+      <div class="chapters-copy" id="chaptersCopy">
+        <article class="chapter active" data-chapter="0">
+          <span class="ch-num">Kapitel Ett</span>
+          <h3>Grillen är <em>hjärtat.</em></h3>
+          <p>Allt börjar vid grillen. Marinerade spett av kyckling och kött serveras med pommes, bulgur eller ris — komponera din tallrik som Oriental, Royal eller De Luxe.</p>
+          <p class="ch-detail">Två spett. Upp till åtta meza. Inga genvägar.</p>
+        </article>
+        <article class="chapter" data-chapter="1">
+          <span class="ch-num">Kapitel Två</span>
+          <h3>Meza är ett <em>språk.</em></h3>
+          <p>Nära 30 kalla och varma smårätter: silkeslen hoummos, rökig baba gannough, ljus tabbouleh, krispig falafel och friterad halloumi. Meza är hur Beirut säger "stanna en stund till".</p>
+          <p class="ch-detail">Delat bord. Delade historier.</p>
+        </article>
+        <article class="chapter" data-chapter="2">
+          <span class="ch-num">Kapitel Tre</span>
+          <h3>Hela familjen <em>får plats.</em></h3>
+          <p>Barnmeny, seniormeny och familjebrickor med upp till tolv grillspett, stora meza och baklava. Dagens lunch serveras måndag till fredag med dryck, kaffe och fika.</p>
+          <p class="ch-detail">Gästfrihet är husets signatur.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="section menu" id="meny">
+    <div class="shell">
+      <div class="section-head center reveal">
+        <span class="kicker"><svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 7.2L21 4.8l-4.8 6L24 12l-7.8 1.2L21 19.2l-6.6-2.4L12 24l-2.4-7.2L3 19.2l4.8-6L0 12l7.8-1.2L3 4.8l6.6 2.4L12 0Z"/></svg>Vår Meny</span>
+        <h2 class="section-title split-words" data-split>Rätter som <em>stannar kvar.</em></h2>
+        <p class="section-copy">Grillspett med pommes, bulgur eller ris, nära 30 kalla och varma meza, sandwich och familjebrickor som samlar hela bordet.</p>
+      </div>
+      <div class="lunch-strip reveal" role="note">
+        <strong>Dagens Lunch 140 kr</strong>
+        <span>Mån–Fre 11:00–14:30 · inkl. dryck, kaffe & fika · även vegetarisk lunch</span>
+      </div>
+      <div class="tabs reveal" id="tabs" role="tablist" aria-label="Menyfilter">
+        <button class="tab active" data-filter="all" data-hover role="tab" aria-selected="true">Allt</button>
+        <button class="tab" data-filter="meny" data-hover role="tab" aria-selected="false">Menyer</button>
+        <button class="tab" data-filter="veg" data-hover role="tab" aria-selected="false">Vegetariskt</button>
+        <button class="tab" data-filter="familj" data-hover role="tab" aria-selected="false">Familj</button>
+        <button class="tab" data-filter="meza" data-hover role="tab" aria-selected="false">Meza</button>
+        <button class="tab" data-filter="sandwich" data-hover role="tab" aria-selected="false">Sandwich</button>
+      </div>
+      <div class="menu-book reveal" id="menuBook"></div>
+      <p class="meza-note reveal">Valfri liten meza <em>30 kr</em> · stor meza <em>85 kr</em> · extra grillspett <em>49 kr</em> · baklava & glass <em>69 kr</em> · arabiskt kaffe <em>30 kr</em></p>
+    </div>
+  </section>
+
+  <!-- floating menu photo -->
+  <div class="menu-float" id="menuFloat" aria-hidden="true"></div>
+
+  <!-- HORIZONTAL GALLERY -->
+  <section class="hwrap" id="upplevelsen">
+    <div class="hwrap-head">
+      <div class="shell">
+        <div class="section-head reveal">
+          <span class="kicker"><svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 7.2L21 4.8l-4.8 6L24 12l-7.8 1.2L21 19.2l-6.6-2.4L12 24l-2.4-7.2L3 19.2l4.8-6L0 12l7.8-1.2L3 4.8l6.6 2.4L12 0Z"/></svg>Upplevelsen</span>
+          <h2 class="section-title split-words" data-split>En scen för <em>kvällen.</em></h2>
+          <p class="section-copy">Scrolla — och låt valven öppna sig. Rätterna som gör en middag till ett minne.</p>
+        </div>
+      </div>
+    </div>
+    <div class="hwrap-tall" id="hTall">
+      <div class="hsticky">
+        <div class="htrack" id="hTrack"></div>
+        <div class="hprogress" aria-hidden="true"><i id="hBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAND QUOTE -->
+  <section class="quote-wrap" id="quoteWrap">
+    <div class="quote-sticky">
+      <span class="quote-mark" aria-hidden="true" lang="ar">بيروت</span>
+      <div>
+        <blockquote id="quoteText"></blockquote>
+        <div style="text-align:center">
+          <cite class="quote-cite">Liban Deli · Husets filosofi</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="kontakt">
+    <div class="shell">
+      <div class="section-head center reveal">
+        <span class="kicker"><svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 7.2L21 4.8l-4.8 6L24 12l-7.8 1.2L21 19.2l-6.6-2.4L12 24l-2.4-7.2L3 19.2l4.8-6L0 12l7.8-1.2L3 4.8l6.6 2.4L12 0Z"/></svg>Besök Oss</span>
+        <h2 class="section-title split-words" data-split>Ditt bord <em>väntar.</em></h2>
+        <p class="section-copy">För lunch, middag, familjefat eller sena samtal över baklava och arabiskt kaffe.</p>
+      </div>
+      <div class="contact-grid">
+        <article class="contact-card reveal" data-hover>
+          <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+          <h3>Jönköping</h3>
+          <p>Barnarpsgatan 29<br>553 16 Jönköping</p>
+          <div class="loc-links">
+            <a href="tel:+4636127799" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>036-127 799</a>
+            <a href="https://maps.app.goo.gl/U5dWDfkD4VvcNh5Z8" target="_blank" rel="noopener" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2Z"/><path d="M9 6v14M15 4v14"/></svg>Hitta hit</a>
+            <a href="https://www.foodora.se/restaurant/faf1/liban-deli" target="_blank" rel="noopener" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Beställ på Foodora</a>
+          </div>
+        </article>
+        <article class="contact-card reveal" style="--reveal-delay:.12s" data-hover>
+          <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Öppettider</h3>
+          <ul class="hours" id="hours"></ul>
+          <div class="loc-links">
+            <a href="mailto:deliliban@gmail.com" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>deliliban@gmail.com</a>
+          </div>
+        </article>
+        <article class="contact-card reveal" style="--reveal-delay:.24s" data-hover>
+          <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+          <h3>Linköping</h3>
+          <p>Snickaregatan 57E<br>582 41 Linköping</p>
+          <div class="loc-links">
+            <a href="tel:+4613162323" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>013-16 23 23</a>
+            <a href="https://www.google.com/maps/place/Liban+Deli+Link%C3%B6ping/@58.4037461,15.6297332,497m/data=!3m2!1e3!4b1!4m6!3m5!1s0x46596f7f31e76713:0x93ed2cc905218268!8m2!3d58.4037433!4d15.6323081!16s%2Fg%2F11yn4dfxm9" target="_blank" rel="noopener" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2Z"/><path d="M9 6v14M15 4v14"/></svg>Hitta hit</a>
+            <a href="https://www.foodora.se/restaurant/xreg/liban-deli-linkoping" target="_blank" rel="noopener" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Beställ på Foodora</a>
+          </div>
+        </article>
+      </div>
+      <div class="cta-row reveal">
+        <a class="big-cta" href="https://www.foodora.se/restaurant/faf1/liban-deli" target="_blank" rel="noopener" data-hover data-magnetic>Beställ Hem Ikväll</a>
+        <div class="socials" aria-label="Sociala medier">
+          <a class="social" href="https://www.instagram.com/libandeli/" target="_blank" rel="noopener" aria-label="Liban Deli på Instagram" data-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+          <a class="social" href="https://www.tiktok.com/@libandeli" target="_blank" rel="noopener" aria-label="Liban Deli på TikTok" data-hover><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 7.1a5.8 5.8 0 0 1-3.6-1.3v8.7A6.4 6.4 0 1 1 10.4 8v3.6a2.8 2.8 0 1 0 2 2.7V2h3.4a5.8 5.8 0 0 0 3.8 4.8v.3Z"/></svg></a>
+          <a class="social" href="https://www.foodora.se/restaurant/faf1/liban-deli" target="_blank" rel="noopener" aria-label="Beställ på Foodora — Jönköping" data-hover><svg viewBox="0 0 15.59 29.44" fill="currentColor" aria-hidden="true"><path d="M0 10.7353C0 4.52778 4.10675 0.5 10.4722 0.5C12.3045 0.5 14.1209 0.831699 15.5899 1.40033V7.24455C14.3263 6.72331 12.8731 6.39161 11.4515 6.39161C7.88181 6.39161 6.82353 8.50817 6.74456 10.4984H12.5098V16.2636H6.5866V28.9314H0V10.7353Z"/></svg></a>
+          <a class="social" href="https://www.tripadvisor.com/Restaurant_Review-g189847-d4747419-Reviews-Liban_Deli-Jonkoping_Jonkoping_County.html" target="_blank" rel="noopener" aria-label="Liban Deli på Tripadvisor" data-hover><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5c3.1 0 5.8.8 7.3 2.1H22l-2.4 2.6a5.2 5.2 0 0 1-8 6.4L12 17l.4-.9a5.2 5.2 0 0 1-8-6.4L2 7.1h2.7C6.2 5.8 8.9 5 12 5Zm-4.1 9.6a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Zm8.2 0a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Zm-8.2-1.3a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm8.2 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-word" aria-hidden="true" lang="ar">صحتين</span>
+    <div class="footer-inner">
+      <p class="footer-sahtein">Sahtein!</p>
+      <p class="footer-sahtein-note">— smaklig måltid, som vi säger i Libanon</p>
+      <div class="footer-logo">LIBAN <em>Deli</em></div>
+      <p class="foot-legal">© 2026 Liban Deli · Barnarpsgatan 29, Jönköping · Snickaregatan 57E, Linköping</p>
+      <a class="to-top" href="#hem" aria-label="Till toppen" data-hover>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      // Deliberately NOT honoring prefers-reduced-motion: the full cinematic
+      // experience is the point of this site (OS-level "animation effects: off"
+      // on Windows was silently disabling every animation for some visitors).
+      const reducedMotion = false;
+      const finePointer = window.matchMedia("(pointer: fine)").matches;
+      const clamp01 = (value) => Math.min(1, Math.max(0, value));
+
+      /* ============ DATA ============ */
+      const CDN = "https://www.libandeli.com/wp-content/uploads/";
+
+      const menuItems = [
+        { name: "Oriental", price: "172 kr", type: ["meny"], img: "2026/02/Jonkoping_Oriental-1080x608.jpg", desc: "Två grillspett med pommes, bulgur eller ris + 4 valfria smårätter (meza).", chips: ["Grillspett", "4 meza"] },
+        { name: "Royal", price: "222 kr", type: ["meny"], img: "2024/08/Jonkoping_Royal-1080x608.jpg", desc: "Två grillspett med pommes, bulgur eller ris + 6 valfria smårätter (meza).", chips: ["Grillspett", "6 meza"] },
+        { name: "De Luxe", price: "273 kr", type: ["meny"], img: "2024/08/Jonkoping_Deluxe-1080x608.jpg", desc: "Två grillspett med pommes, bulgur eller ris + 8 valfria smårätter (meza).", chips: ["Grillspett", "8 meza"], featured: true },
+        { name: "Seniormeny", price: "149 kr", type: ["meny"], img: "2024/08/Jonkoping_Seniormeny-1080x608.jpg", desc: "Ett grillspett med pommes, bulgur eller ris + 3 smårätter (meza).", chips: ["Senior", "3 meza"] },
+        { name: "Barnmeny", price: "98 kr", type: ["meny", "familj"], img: "2025/12/Jonkoping_Barnmeny-1080x608.jpg", desc: "Ett grillspett med pommes, bulgur eller ris + 2 smårätter (meza).", chips: ["Barn", "2 meza"] },
+        { name: "Oriental Vegetarisk", price: "149 kr", type: ["veg"], img: "2015/12/9.-FATTOUSH.jpg", desc: "Pommes, bulgur eller ris + 4 valfria vegetariska smårätter (meza).", chips: ["Vegetarisk", "4 meza"] },
+        { name: "Royal Vegetarisk", price: "172 kr", type: ["veg"], img: "2015/12/10.-TABBOULEH1.jpg", desc: "Pommes, bulgur eller ris + 6 valfria vegetariska smårätter (meza).", chips: ["Vegetarisk", "6 meza"] },
+        { name: "De Luxe Vegetarisk", price: "222 kr", type: ["veg"], img: "2015/12/2.-BABA-GANNOUGH.jpg", desc: "Pommes, bulgur eller ris + 8 valfria vegetariska smårätter (meza).", chips: ["Vegetarisk", "8 meza"] },
+        { name: "Mini Familjebricka", price: "640 kr", type: ["familj"], img: "2023/12/1dae2913-e21c-4945-b8ee-5da68ab92f38.jpg", desc: "För 4 personer: 8 grillspett med pommes, bulgur och ris + 5 stora meza + baklava. Endast avhämtning.", chips: ["4 personer", "Take away"], featured: true },
+        { name: "Grand Familjebricka", price: "899 kr", type: ["familj"], img: "2024/08/Jonkoping_Royal-1080x608.jpg", desc: "För 6 personer: 12 grillspett med pommes, bulgur och ris + 8 stora meza + baklava. Endast avhämtning.", chips: ["6 personer", "Take away"], featured: true },
+        { name: "Hoummos", price: "30 / 85 kr", type: ["meza", "veg"], img: "2015/12/1.-HOUMMOS.jpg", desc: "Kikärtsröra med sesampasta. En libanesisk klassiker.", chips: ["Kall meza", "Vegan"] },
+        { name: "Baba Gannough", price: "30 / 85 kr", type: ["meza", "veg"], img: "2015/12/2.-BABA-GANNOUGH.jpg", desc: "Grillad aubergine med sesampasta — rökig och silkeslen.", chips: ["Kall meza", "Vegan"] },
+        { name: "Tabbouleh", price: "30 / 85 kr", type: ["meza", "veg"], img: "2015/12/10.-TABBOULEH1.jpg", desc: "Persiljesallad med citron och bulgur.", chips: ["Kall meza", "Vegan"] },
+        { name: "Warak Inab", price: "30 / 85 kr", type: ["meza", "veg"], img: "2015/12/14.-WARAK-INAB.jpg", desc: "Vinblad fyllda med ris och grönsaker, citron och olivolja.", chips: ["Kall meza", "Vegan"] },
+        { name: "Falafel", price: "30 / 85 kr", type: ["meza", "veg"], img: "2015/12/22.-FALAFEL.jpg", desc: "Friterad kikärtsröra med sås gjord på sesampasta.", chips: ["Varm meza", "Vegetarisk"] },
+        { name: "Rkakat Jebne", price: "30 / 85 kr", type: ["meza"], img: "2015/12/24.-RKAKAT-JEBNE.jpg", desc: "Friterade filodegsrullar fyllda med vitost.", chips: ["Varm meza", "Ost"] },
+        { name: "Falafelrulle", price: "140 kr", type: ["sandwich", "veg"], img: "2015/12/22.-FALAFEL.jpg", desc: "Friterad kikärtsröra med inlagda grönsaker, sesampasta, sallad, tomat och persilja i tunnbröd.", chips: ["Sandwich", "Vegetarisk"] },
+        { name: "Kycklingrulle", price: "150 kr", type: ["sandwich"], img: "2016/01/Tarator-Dajaj1.jpg", desc: "Marinerad kycklingfilé med vitlökscréme, inlagda grönsaker, pommes och coleslaw i tunnbröd.", chips: ["Sandwich", "Kyckling"] },
+        { name: "Fläskfilérulle", price: "150 kr", type: ["sandwich"], img: "2015/12/26.-SAMBOSEK.jpg", desc: "Marinerad fläskfilé med tomatpuré (lite stark), pommes, rödlök, persilja, tomat och inlagda grönsaker i tunnbröd.", chips: ["Sandwich", "Lite stark"] }
+      ];
+
+      const galleryItems = [
+        { title: "De Luxe", note: "Två grillspett · åtta meza", img: "2024/08/Jonkoping_Deluxe-1536x864.jpg" },
+        { title: "Hoummos", note: "Kikärtsröra med sesampasta", img: "2015/12/1.-HOUMMOS.jpg" },
+        { title: "Fattoush", note: "Kryddig grönsallad med friterat libabröd", img: "2015/12/9.-FATTOUSH.jpg" },
+        { title: "Warak Inab", note: "Handrullade vinblad med ris och citron", img: "2015/12/14.-WARAK-INAB.jpg" },
+        { title: "Fatayer", note: "Friterade spenatpiroger med lök och citron", img: "2015/12/25.-FATAYER.jpg" }
+      ];
+
+      const hoursData = [
+        ["Måndag", "11–20:30"],
+        ["Tisdag", "11–20:30"],
+        ["Onsdag", "11–20:30"],
+        ["Torsdag", "11–20:30"],
+        ["Fredag", "11–20:30"],
+        ["Lördag", "12–20:30"],
+        ["Söndag", "12–19:30"]
+      ];
+
+      const marqueeWords = [
+        ["Hoummos", "حمص"],
+        ["Grillspett", "مشاوي"],
+        ["Falafel", "فلافل"],
+        ["Tabbouleh", "تبولة"],
+        ["Baklava", "بقلاوة"],
+        ["Meza", "مازة"],
+        ["Fattoush", "فتوش"],
+        ["Sahtein", "صحتين"]
+      ];
+
+      const quoteWords = [
+        ["Gästfrihet", false], ["är", false], ["inte", false], ["en", false], ["tjänst.", false],
+        ["Det", false], ["är", false], ["ett", true], ["sätt", true], ["att", true], ["leva.", true]
+      ];
+
+      /* ============ LOADER — the plating ritual (~3.6s) ============ */
+      function initLoader() {
+        const loader = $("#loader");
+        const countEl = $("#loadCount");
+        const rim = $("#plateRim");
+        const skewerFill = $("#skewerFill");
+        const wordEl = $("#plateWord");
+        const statusEl = $("#loadStatus");
+
+        const words = ["Hoummos", "Falafel", "Grillspett", "Tabbouleh", "Fattoush", "Baklava"];
+        const statuses = ["Tänder grillen", "Rör tahini", "Trär spetten", "Dukar bordet", "Sahtein!"];
+
+        const done = () => {
+          loader.classList.add("done");
+          document.body.classList.remove("loading");
+          document.body.classList.add("booted");
+          setTimeout(() => loader.remove(), 2000);
+        };
+
+        if (reducedMotion) {
+          countEl.textContent = "100";
+          setTimeout(done, 300);
+          return;
+        }
+
+        // Forced full ritual: purely timer-driven, never shortened by cache
+        const DURATION = 3500;
+        const start = performance.now();
+        let wordIndex = 0;
+        let statusIndex = 0;
+
+        // cycle dish names in the plate centre
+        const wordTimer = setInterval(() => {
+          wordEl.classList.remove("in");
+          wordEl.classList.add("out");
+          setTimeout(() => {
+            wordIndex = (wordIndex + 1) % words.length;
+            wordEl.textContent = words[wordIndex];
+            wordEl.classList.remove("out");
+            wordEl.classList.add("in");
+          }, 280);
+        }, 620);
+        wordEl.classList.add("in");
+
+        // cycle kitchen statuses
+        const statusTimer = setInterval(() => {
+          statusIndex = Math.min(statusIndex + 1, statuses.length - 1);
+          statusEl.textContent = statuses[statusIndex];
+        }, DURATION / statuses.length);
+
+        const step = (now) => {
+          const p = clamp01((now - start) / DURATION);
+          const eased = 1 - Math.pow(1 - p, 2.4);
+          countEl.textContent = String(Math.round(eased * 100)).padStart(2, "0");
+          rim.style.strokeDashoffset = String(502 * (1 - eased));
+          skewerFill.style.transform = `scaleX(${eased})`;
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            clearInterval(wordTimer);
+            clearInterval(statusTimer);
+            statusEl.textContent = "Sahtein!";
+            setTimeout(done, 340);
+          }
+        };
+        requestAnimationFrame(step);
+      }
+
+      /* ============ MAGNETIC BUTTONS ============ */
+      function initMagnetic() {
+        if (!finePointer || reducedMotion) return;
+        $$("[data-magnetic]").forEach((element) => {
+          element.addEventListener("pointermove", (event) => {
+            const rect = element.getBoundingClientRect();
+            const dx = event.clientX - (rect.left + rect.width / 2);
+            const dy = event.clientY - (rect.top + rect.height / 2);
+            element.style.transform = `translate(${dx * .18}px, ${dy * .3}px)`;
+          });
+          element.addEventListener("pointerleave", () => {
+            element.style.transition = "transform .9s cubic-bezier(.22,1,.36,1)";
+            element.style.transform = "";
+            setTimeout(() => element.style.transition = "", 900);
+          });
+        });
+      }
+
+      /* ============ NAV + OVERLAY MENU ============ */
+      function setMenu(open) {
+        const burger = $("#burger");
+        const overlay = $("#menuOverlay");
+        burger.setAttribute("aria-expanded", String(open));
+        burger.setAttribute("aria-label", open ? "Stäng meny" : "Öppna meny");
+        overlay.classList.toggle("open", open);
+        overlay.setAttribute("aria-hidden", String(!open));
+        document.body.classList.toggle("menu-open", open);
+      }
+
+      function initNav() {
+        const overlay = $("#menuOverlay");
+        $("#burger").addEventListener("click", () => setMenu(!overlay.classList.contains("open")));
+
+        const bgs = $$(".overlay-bg");
+        $$(".overlay-links a").forEach((link) => {
+          link.addEventListener("pointerenter", () => {
+            bgs.forEach((bg) => bg.classList.toggle("active", bg.dataset.bg === link.dataset.preview));
+          });
+        });
+        overlay.addEventListener("pointerleave", () => bgs.forEach((bg) => bg.classList.remove("active")));
+
+        $$("a[href^='#']").forEach((link) => {
+          link.addEventListener("click", (event) => {
+            const href = link.getAttribute("href");
+            if (href.length < 2) { event.preventDefault(); return; }
+            const target = $(href);
+            if (!target) return;
+            event.preventDefault();
+            setMenu(false);
+            const top = target.getBoundingClientRect().top + window.scrollY;
+            if (glide.on) glideTo(top);
+            else target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+          });
+        });
+
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setMenu(false);
+        });
+      }
+
+      /* ============ HERO TITLE ============ */
+      function initHeroTitle() {
+        $$(".hero-title .line").forEach((line, lineIndex) => {
+          const text = line.dataset.line;
+          Array.from(text).forEach((letter, index) => {
+            const span = document.createElement("span");
+            span.className = "glyph";
+            span.textContent = letter;
+            span.style.setProperty("--gd", (.6 + lineIndex * .34 + index * .07).toFixed(2) + "s");
+            line.appendChild(span);
+          });
+        });
+      }
+
+      /* ============ HERO MOUSE PARALLAX ============ */
+      function initHeroMouse() {
+        if (!finePointer || reducedMotion) return;
+        const hero = $("#hem");
+        const bg = $("#heroBg");
+        const layers = $$(".hero-layer");
+        let mx = 0, my = 0, cx = 0, cy = 0;
+
+        hero.addEventListener("pointermove", (event) => {
+          const rect = hero.getBoundingClientRect();
+          mx = (event.clientX - rect.left) / rect.width - .5;
+          my = (event.clientY - rect.top) / rect.height - .5;
+        }, { passive: true });
+        hero.addEventListener("pointerleave", () => { mx = 0; my = 0; });
+
+        const loop = () => {
+          cx += (mx - cx) * .045;
+          cy += (my - cy) * .045;
+          layers.forEach((layer) => {
+            const depth = Number(layer.dataset.depth) || 10;
+            layer.style.transform = `translate(${-cx * depth}px, ${-cy * depth}px)`;
+          });
+          bg.style.setProperty("translate", `${cx * 18}px ${cy * 12}px`);
+          requestAnimationFrame(loop);
+        };
+        loop();
+      }
+
+
+      /* ============ MARQUEE ============ */
+      function initMarquee() {
+        const track = $("#marqueeTrack");
+        const build = () => marqueeWords.map(([sv, ar]) =>
+          `<span class="marquee-item"><span>${sv}</span><span class="ar" lang="ar">${ar}</span><span class="diamond"></span></span>`
+        ).join("");
+        track.innerHTML = build() + build();
+      }
+
+      /* ============ SPLIT WORD TITLES ============ */
+      function initSplitTitles() {
+        $$("[data-split]").forEach((title) => {
+          const nodes = Array.from(title.childNodes);
+          title.textContent = "";
+          nodes.forEach((node) => {
+            const isEm = node.nodeType === 1 && node.tagName === "EM";
+            const text = node.textContent;
+            text.split(/\s+/).filter(Boolean).forEach((word) => {
+              const wrap = document.createElement("span");
+              wrap.className = "word";
+              const inner = document.createElement("span");
+              if (isEm) {
+                const em = document.createElement("em");
+                em.textContent = word;
+                inner.appendChild(em);
+              } else {
+                inner.textContent = word;
+              }
+              wrap.appendChild(inner);
+              title.appendChild(wrap);
+              title.appendChild(document.createTextNode(" "));
+            });
+          });
+        });
+      }
+
+      /* ============ MENU BOOK ============ */
+      function renderMenu() {
+        const book = $("#menuBook");
+        const fragment = document.createDocumentFragment();
+        menuItems.forEach((item, index) => {
+          const row = document.createElement("article");
+          row.className = "mrow";
+          row.dataset.types = item.type.join(" ");
+          row.dataset.index = String(index);
+          row.dataset.hover = "";
+          row.innerHTML = `
+            <span class="idx">${String(index + 1).padStart(2, "0")}</span>
+            <div class="mrow-thumb" aria-hidden="true"><img src="${CDN}${item.img}" alt="" loading="lazy"></div>
+            <div class="mrow-main">
+              <div class="mrow-name">
+                <h3>${item.name}</h3>
+                ${item.featured ? '<span class="mrow-tag">Signatur</span>' : ""}
+                ${item.chips.map((chip) => `<span class="mrow-chip">${chip}</span>`).join("")}
+              </div>
+              <p>${item.desc}</p>
+            </div>
+            <div class="mrow-price"><span class="dots"></span><span class="price">${item.price}</span></div>
+          `;
+          fragment.appendChild(row);
+        });
+        book.appendChild(fragment);
+      }
+
+      /* Floating photo that follows the cursor over the menu */
+      function initMenuFloat() {
+        if (!finePointer || reducedMotion) return;
+        const float = $("#menuFloat");
+        const book = $("#menuBook");
+
+        // preload one img element per dish
+        const imgs = menuItems.map((item) => {
+          const img = document.createElement("img");
+          img.src = CDN + item.img;
+          img.alt = "";
+          float.appendChild(img);
+          return img;
+        });
+
+        let x = 0, y = 0, fx = 0, fy = 0, active = false, raf = null;
+
+        const loop = () => {
+          fx += (x - fx) * .08;
+          fy += (y - fy) * .08;
+          const tilt = (x - fx) * .045;
+          float.style.left = fx + 30 + "px";
+          float.style.top = fy - 170 + "px";
+          float.style.rotate = tilt + "deg";
+          raf = requestAnimationFrame(loop);
+        };
+
+        book.addEventListener("pointermove", (event) => {
+          x = event.clientX;
+          y = event.clientY;
+          const row = event.target.closest(".mrow");
+          if (row) {
+            const index = Number(row.dataset.index);
+            imgs.forEach((img, i) => img.classList.toggle("active", i === index));
+            if (!active) {
+              active = true;
+              fx = x; fy = y;
+              float.classList.add("on");
+              if (!raf) loop();
+            }
+          }
+        }, { passive: true });
+
+        book.addEventListener("pointerleave", () => {
+          active = false;
+          float.classList.remove("on");
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+        });
+      }
+
+      function initMenuFiltering() {
+        const tabs = $$(".tab");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const filter = tab.dataset.filter;
+            tabs.forEach((item) => {
+              item.classList.toggle("active", item === tab);
+              item.setAttribute("aria-selected", String(item === tab));
+            });
+            let shown = 0;
+            $$(".mrow").forEach((row) => {
+              const show = filter === "all" || row.dataset.types.split(" ").includes(filter);
+              if (show) {
+                row.classList.remove("hidden");
+                if (!reducedMotion) {
+                  row.animate(
+                    [{ opacity: 0, transform: "translateY(22px)" }, { opacity: 1, transform: "none" }],
+                    { duration: 850, delay: shown * 65, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
+                  );
+                }
+                shown++;
+              } else {
+                row.classList.add("hidden");
+              }
+            });
+          });
+        });
+      }
+
+      /* ============ CHAPTERS ============ */
+      function initChapters() {
+        const blocks = $$(".chapter");
+        const images = $$(".chapter-img");
+        const counter = $("#chapterCurrent");
+        const activate = (index) => {
+          blocks.forEach((block, i) => block.classList.toggle("active", i === index));
+          images.forEach((image, i) => image.classList.toggle("active", i === index));
+          counter.textContent = String(index + 1).padStart(2, "0");
+        };
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) activate(Number(entry.target.dataset.chapter));
+          });
+        }, { rootMargin: "-42% 0px -42% 0px" });
+        blocks.forEach((block) => observer.observe(block));
+      }
+
+      /* ============ HORIZONTAL GALLERY ============ */
+      const hState = { tall: null, track: null, bar: null, max: 0 };
+
+      function renderHorizontal() {
+        const track = $("#hTrack");
+        track.innerHTML = galleryItems.map((item, index) => `
+          <figure class="hpanel">
+            <img src="${CDN}${item.img}" alt="${item.title}" loading="lazy">
+            <span class="hpanel-num">${String(index + 1).padStart(2, "0")}</span>
+            <figcaption class="hpanel-caption">
+              <p class="cap-note">${item.note}</p>
+              <h3>${item.title}</h3>
+            </figcaption>
+          </figure>
+        `).join("");
+        // Lazy images can change track width after the fact — re-measure as each lands
+        $$("img", track).forEach((img) => {
+          if (!img.complete) img.addEventListener("load", measureHorizontal, { once: true });
+        });
+      }
+
+      function measureHorizontal() {
+        const tall = $("#hTall");
+        const track = $("#hTrack");
+        if (window.matchMedia("(pointer: coarse)").matches) {
+          tall.style.height = "";
+          track.style.transform = "";
+          hState.tall = null;
+          return;
+        }
+        const distance = track.scrollWidth - window.innerWidth;
+        hState.tall = tall;
+        hState.track = track;
+        hState.bar = $("#hBar");
+        hState.max = Math.max(0, distance);
+        tall.style.height = window.innerHeight + hState.max + "px";
+      }
+
+      function updateHorizontal() {
+        if (!hState.tall) return;
+        const rect = hState.tall.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        if (total <= 0) return;
+        const p = clamp01(-rect.top / total);
+        hState.track.style.transform = `translateX(${-p * hState.max}px)`;
+        hState.bar.style.transform = `scaleX(${p})`;
+      }
+
+      /* ============ SCRUBBED QUOTE ============ */
+      function renderQuote() {
+        const quote = $("#quoteText");
+        quote.innerHTML = quoteWords.map(([word, gold], index) =>
+          `<span class="qw${gold ? " gold" : ""}" data-i="${index}">${word}</span>${index === 4 ? "<br>" : " "}`
+        ).join("");
+      }
+
+      function updateQuote() {
+        const wrap = $("#quoteWrap");
+        const rect = wrap.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        if (total <= 0) return;
+        const p = clamp01(-rect.top / total);
+        const litCount = Math.floor(p * (quoteWords.length + 2));
+        $$("#quoteText .qw").forEach((word, index) => {
+          word.classList.toggle("lit", index < litCount);
+        });
+      }
+
+      /* ============ HOURS ============ */
+      function renderHours() {
+        const todayMap = [6, 0, 1, 2, 3, 4, 5];
+        const today = todayMap[new Date().getDay()];
+        $("#hours").innerHTML = hoursData.map(([day, time], index) =>
+          `<li class="${index === today ? "today" : ""}"><span>${day}</span><span>${time}</span></li>`
+        ).join("");
+      }
+
+      /* ============ SCROLL REVEALS + COUNTERS ============ */
+      function animateCount(element) {
+        const target = Number(element.dataset.count);
+        if (reducedMotion) { element.textContent = target; return; }
+        const duration = 1600;
+        const start = performance.now();
+        const step = (now) => {
+          const p = clamp01((now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 4);
+          element.textContent = Math.round(target * eased);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+
+      function initReveal() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("visible");
+            $$("[data-count]", entry.target).forEach(animateCount);
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: .14, rootMargin: "0px 0px -60px 0px" });
+        $$(".reveal").forEach((element) => observer.observe(element));
+      }
+
+      /* ============ SIDE DOT NAV ============ */
+      function initDots() {
+        const links = $$("#dotsNav a");
+        const map = new Map(links.map((link) => [link.getAttribute("href").slice(1), link]));
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            links.forEach((link) => link.classList.remove("active"));
+            const link = map.get(entry.target.id);
+            if (link) link.classList.add("active");
+          });
+        }, { rootMargin: "-40% 0px -40% 0px" });
+        ["hem", "historia", "kapitel", "meny", "upplevelsen", "kontakt"].forEach((id) => {
+          const section = document.getElementById(id);
+          if (section) observer.observe(section);
+        });
+      }
+
+      /* ============ CENTRAL RENDER LOOP — every scroll effect eased ============ */
+      function initScrollLoop() {
+        const nav = $("#nav");
+        const progress = $("#progress");
+        const heroContent = $("#heroContent");
+        const hero = $("#hem");
+        const aboutImg = $("#aboutImg");
+        let lastY = window.scrollY;
+        let prevY = window.scrollY;
+        let sy = window.scrollY;   // eased scroll position — everything reads this
+        let vel = 0;               // eased scroll velocity
+        let hx = 0;                // eased horizontal track offset
+        let hSkew = 0;
+        let aboutTy = 0;
+
+        if (reducedMotion) {
+          const update = () => {
+            const y = window.scrollY;
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            progress.style.transform = `scaleX(${Math.min(1, y / max)})`;
+            nav.classList.toggle("scrolled", y > 60);
+            updateQuote();
+          };
+          window.addEventListener("scroll", update, { passive: true });
+          update();
+          return;
+        }
+
+        const tick = () => {
+          const y = window.scrollY;
+          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+          nav.classList.toggle("scrolled", y > 60);
+          if (y > 500 && y > lastY + 4 && !document.body.classList.contains("menu-open")) {
+            nav.classList.add("hidden-up");
+          } else if (y < lastY - 4 || y <= 500) {
+            nav.classList.remove("hidden-up");
+          }
+          lastY = y;
+
+          // Eased scroll + velocity — the source of all richness below
+          sy += (y - sy) * .095;
+          if (Math.abs(y - sy) < .04) sy = y;
+          vel += ((y - prevY) - vel) * .09;
+          prevY = y;
+
+          progress.style.transform = `scaleX(${Math.min(1, sy / max)})`;
+
+          // Hero: eased cinematic exit (transform, never layout)
+          const hp = clamp01(sy / hero.offsetHeight);
+          heroContent.style.opacity = String(Math.max(0, 1 - hp * 1.15));
+          heroContent.style.transform = `translateY(${hp * 110}px) scale(${1 - hp * .06})`;
+
+          // About portrait: trailing parallax
+          const aRect = aboutImg.getBoundingClientRect();
+          if (aRect.bottom > -80 && aRect.top < innerHeight + 80) {
+            const p = (aRect.top + aRect.height / 2 - innerHeight / 2) / innerHeight;
+            aboutTy += (p * 44 - aboutTy) * .09;
+            aboutImg.style.transform = `scale(1.14) translateY(${aboutTy}px)`;
+          }
+
+          // Horizontal gallery: lerped drift + velocity skew
+          if (hState.tall) {
+            const rect = hState.tall.getBoundingClientRect();
+            const total = rect.height - window.innerHeight;
+            if (total > 0) {
+              const p = clamp01(-rect.top / total);
+              hx += (p * hState.max - hx) * .08;
+              hSkew += (Math.max(-3.4, Math.min(3.4, vel * .035)) - hSkew) * .08;
+              hState.track.style.transform = `translateX(${-hx}px) skewX(${-hSkew}deg)`;
+              hState.bar.style.transform = `scaleX(${clamp01(hx / Math.max(1, hState.max))})`;
+            }
+          }
+
+          updateQuote();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      /* ============ INERTIAL SMOOTH SCROLL — buttery glide ============ */
+      const glide = { on: false, target: 0, pos: 0, raf: null };
+
+      function glideStep() {
+        glide.pos += (glide.target - glide.pos) * .082;
+        if (Math.abs(glide.target - glide.pos) < .4) {
+          glide.pos = glide.target;
+          window.scrollTo(0, glide.pos);
+          glide.raf = null;
+          return;
+        }
+        window.scrollTo(0, glide.pos);
+        glide.raf = requestAnimationFrame(glideStep);
+      }
+
+      function glideTo(y, fromCurrent) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        glide.target = Math.max(0, Math.min(max, y));
+        if (!glide.raf) {
+          if (fromCurrent !== false) glide.pos = window.scrollY;
+          glide.raf = requestAnimationFrame(glideStep);
+        }
+      }
+
+      function initSmoothScroll() {
+        if (!finePointer || reducedMotion) return;
+        glide.on = true;
+        // Native smooth scroll-behavior would fight the per-frame lerp
+        document.documentElement.style.scrollBehavior = "auto";
+        glide.target = glide.pos = window.scrollY;
+
+        window.addEventListener("wheel", (event) => {
+          if (event.ctrlKey) return;
+          const bodyClasses = document.body.classList;
+          if (bodyClasses.contains("menu-open") || bodyClasses.contains("loading")) return;
+          event.preventDefault();
+          const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+          const base = glide.raf ? glide.target : window.scrollY;
+          glideTo(base + delta);
+        }, { passive: false });
+
+        // Keep in sync when scrolling happens by other means (scrollbar, keys)
+        window.addEventListener("scroll", () => {
+          if (!glide.raf) glide.target = glide.pos = window.scrollY;
+        }, { passive: true });
+      }
+
+      /* ============ CTA SPARKS ============ */
+      function initSparks() {
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest(".big-cta");
+          if (!button) return;
+          const rect = button.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const ripple = document.createElement("span");
+          ripple.className = "ripple";
+          ripple.style.width = ripple.style.height = size + "px";
+          ripple.style.left = event.clientX - rect.left + "px";
+          ripple.style.top = event.clientY - rect.top + "px";
+          button.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 800);
+
+          if (reducedMotion) return;
+          for (let i = 0; i < 26; i++) {
+            const spark = document.createElement("span");
+            spark.className = "spark";
+            spark.style.left = event.clientX + "px";
+            spark.style.top = event.clientY + "px";
+            document.body.appendChild(spark);
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 50 + Math.random() * 140;
+            spark.animate([
+              { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+              { transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px), calc(-50% + ${Math.sin(angle) * distance}px)) scale(0)`, opacity: 0 }
+            ], { duration: 700 + Math.random() * 320, easing: "cubic-bezier(.19,1,.22,1)" });
+            setTimeout(() => spark.remove(), 1100);
+          }
+        });
+      }
+
+      /* ============ BOOT ============ */
+      initLoader();
+      initNav();
+      initHeroTitle();
+      initHeroMouse();
+      initMarquee();
+      initSplitTitles();
+      renderMenu();
+      initMenuFloat();
+      initMenuFiltering();
+      initChapters();
+      renderHorizontal();
+      renderQuote();
+      renderHours();
+      initReveal();
+      initDots();
+      initSparks();
+      initMagnetic();
+
+      measureHorizontal();
+      window.addEventListener("resize", () => { measureHorizontal(); updateHorizontal(); });
+      window.addEventListener("load", () => { measureHorizontal(); updateHorizontal(); });
+      initSmoothScroll();
+      initScrollLoop();
+    })();
+  </script>
+</body>
+</html>
